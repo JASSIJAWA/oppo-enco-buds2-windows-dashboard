@@ -280,7 +280,7 @@ def find_target_device(preferred_address: Optional[str] = None) -> Optional[dict
 
     def score(d: dict) -> tuple[int, int, int, Optional[int]]:
         name = (d["name"] or "").lower()
-        oppo_match = int(any(k in name for k in ("oppo", "enco", "oneplus", "realme")))
+        oppo_match = int(any(k in name for k in ("oppo", "enco", "oneplus", "nord", "realme", "dizo")))
         buds_match = int("buds" in name)
         brand_match = int(bool(oppo_match or buds_match))
         pref_match = int(bool(pref and (d.get("address") or "").upper() == pref))

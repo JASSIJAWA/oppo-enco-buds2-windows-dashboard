@@ -217,6 +217,15 @@ class Opov1Tests(unittest.TestCase):
             self.assertIsNotNone(picked)
             self.assertEqual(picked["address"], "AA:BB:CC:DD:EE:01")
 
+        # Also recognizes other HeyMelody / OPOv1 brands (OnePlus / realme / DIZO)
+        other_devs = [
+            {"name": "realme Buds Air 5 Pro", "address": "AA:BB:CC:DD:EE:03", "connected": False, "remembered": True},
+        ]
+        with unittest.mock.patch("opov1_client.list_paired_bluetooth_devices", return_value=other_devs):
+            picked2 = find_target_device()
+            self.assertIsNotNone(picked2)
+            self.assertEqual(picked2["address"], "AA:BB:CC:DD:EE:03")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

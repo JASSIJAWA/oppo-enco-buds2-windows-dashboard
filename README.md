@@ -47,17 +47,25 @@ A local Windows desktop app, System Tray utility, and web dashboard that brings 
 
 ---
 
-## Compatibility
+## Supported & Compatible Earbuds
 
-- **Verified hardware & OS:** **OPPO Enco Buds2** (`Product ID 120C06`) on Windows 11 (Python 3.13).
-- **Other OPPO / OnePlus / Realme buds:** Device discovery (`find_target_device`) dynamically matches paired devices exposing the HeyMelody / OPOv1 RFCOMM UUID (`0000079a-d102-11e1-9b23-00025b00a5a5`) and `"oppo"`, `"enco"`, `"oneplus"`, `"realme"`, or `"buds"` names, prioritizing OPPO-brand devices and the last-known address. Other OPOv1 Classic RFCOMM earbuds may work for battery, Game Mode, and basic EQ (`0/1/2`), but untested models may differ in handshake framing, firmware preset IDs, or lack ANC/multipoint controls not present on Enco Buds2.
+Device discovery (`find_target_device`) automatically finds any paired earbuds exposing the HeyMelody / **OPOv1** Classic Bluetooth RFCOMM service (`0000079a-d102-11e1-9b23-00025b00a5a5`) as well as paired `"oppo"`, `"enco"`, `"oneplus"`, `"nord"`, `"realme"`, `"dizo"`, or `"buds"` audio devices.
+
+| Brand / Family | Models | Status | Notes |
+| --- | --- | --- | --- |
+| **OPPO Enco** | **OPPO Enco Buds2** (`120C06`) | **Verified (Tested)** | All features verified on Windows 11: L/R/Case battery, charging flags, docking/lid detection, Enco Master EQ (`0/1/2`), Game Mode (`feature 6`), and One-Press BT Connect. |
+| **OPPO Enco (Other)** | Enco Buds (`062410`), Enco Air / Air2 / Air2 Pro / Air3 / Air3 Pro / Air5 Pro, Enco Free2 / Free2i, Enco X / X2 / X3 | **Untested (OPOv1 Ecosystem)** | Shares the HeyMelody `0000079a-...` RFCOMM protocol. Battery, placement, Game Mode, and basic EQ (`0/1/2`) may work; untested firmware may differ in handshake or preset IDs. |
+| **OnePlus Buds / Nord** | OnePlus Buds / Buds 2 / Buds 3 / Buds 4, Buds Pro / Pro 2 / Pro 3, Nord Buds / Nord Buds 2 / Nord Buds 3 / 3 Pro, Buds Ace / Ace 3 | **Untested (OPOv1 Ecosystem)** | Uses the shared OPOv1 / HeyMelody protocol. No ANC, Transparency, or Multipoint UI controls are included yet. |
+| **realme / DIZO** | realme Buds Air 3 / Air 5 / Air 5 Pro / Air 7, Buds T300 / T200 Lite, DIZO OPOv1 models | **Untested (OPOv1 Ecosystem)** | Older/OPOv1 Classic RFCOMM models use the same protocol stack; BLE-only (`0x1107` or GATT-only) models are not supported. |
+
+> Tested another OPOv1 model? Check your **Device Info** drawer (`Product ID`, firmware, and raw frames) or open an issue/PR with results!
 
 ---
 
 ## Requirements
 
 - Windows 10 / 11 with Bluetooth Classic
-- Paired OPPO Enco Buds2
+- Paired OPPO Enco Buds2 (or another compatible OPOv1 / HeyMelody earbud)
 - **For Web Dashboard (`server.py`):** Python 3.10+ (zero third-party packages required)
 - **For Native Desktop App (`desktop_app.py`) / `.exe` build:** `PySide6` (and `PyInstaller` + `Pillow` if rebuilding the `.exe` or regenerating `enco_icon.ico`)
 
