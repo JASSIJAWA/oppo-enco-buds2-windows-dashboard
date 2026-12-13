@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OPPO Enco Buds2 · Battery Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --bg-glow: radial-gradient(circle at 20% 0%, rgba(0, 200, 117, 0.14), transparent 45%),
+                 radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.10), transparent 40%);
+      --card: rgba(20, 26, 35, 0.88);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --surface: rgba(255, 255, 255, 0.04);
+      --text: #f3f6fa;
+      --muted: #8b98a8;
+      --track: rgba(255, 255, 255, 0.09);
+      --accent: #00d07b;
+      --accent-soft: rgba(0, 208, 123, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --charge: #38bdf8;
+      --charge-soft: rgba(56, 189, 248, 0.16);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    body.light {
+      --bg: #f3f6f9;
+      --bg-glow: radial-gradient(circle at 20% 0%, rgba(0, 200, 117, 0.12), transparent 50%),
+                 radial-gradient(circle at 85% 10%, rgba(14, 165, 233, 0.10), transparent 45%);
+      --card: rgba(255, 255, 255, 0.92);
+      --card-border: rgba(15, 23, 42, 0.08);
+      --surface: rgba(15, 23, 42, 0.04);
+      --text: #0f172a;
+      --muted: #64748b;
+      --track: rgba(15, 23, 42, 0.09);
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      background-image: var(--bg-glow);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 22px 18px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .title-wrap {
+      min-width: 0;
+    }
+
+    .device-name {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .conn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 3px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .dot.live {
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: pulse 2.2s infinite;
+    }
+
+    .dot.bt-only {
+      background: var(--warn);
+      box-shadow: 0 0 0 4px var(--warn-soft);
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 var(--accent-soft); }
+      50% { box-shadow: 0 0 0 6px rgba(0, 208, 123, 0); }
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid var(--card-border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--accent-soft);
+      border-color: rgba(0, 208, 123, 0.35);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+      transform: none;
+    }
+
+    .btn:disabled:hover {
+      background: var(--surface);
+      border-color: var(--card-border);
+    }
+
+    .btn.connect-btn.ready {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn.connect-btn.ready:hover:not(:disabled) {
+      background: rgba(0, 208, 123, 0.24);
+      border-color: var(--accent);
+    }
+
+    .btn.icon-only {
+      width: 36px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .btn.spinning svg {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 18px 16px 16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      transition: border-color 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card.is-charging {
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .card.cached {
+      opacity: 0.86;
+    }
+
+    .card-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .part-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .live-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .live-badge.is-live {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .live-badge.is-charging {
+      background: var(--charge-soft);
+      color: var(--charge);
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      display: grid;
+      place-items: center;
+      margin: 4px 0 10px;
+    }
+
+    .ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: var(--track);
+      stroke-width: 8;
+    }
+
+    .ring-fill {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.25s ease;
+    }
+
+    .ring-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      z-index: 1;
+    }
+
+    .hardware-svg {
+      width: 34px;
+      height: 34px;
+      color: var(--text);
+      opacity: 0.92;
+    }
+
+    .pct-text {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .pct-text.unknown {
+      color: var(--muted);
+      font-size: 20px;
+    }
+
+    .bolt {
+      color: var(--charge);
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .state-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      margin-bottom: 7px;
+    }
+
+    .state-pill.charging {
+      background: var(--charge-soft);
+      color: var(--charge);
+    }
+
+    .state-pill.in-case {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .state-pill.warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .state-pill.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .meta-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      min-height: 16px;
+    }
+
+    .hint-banner {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 11px 15px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .hint-banner strong {
+      color: var(--text);
+    }
+
+    .hint-banner.hidden {
+      display: none;
+    }
+
+    .eq-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 13px 16px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .eq-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .eq-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .eq-btn {
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-family: inherit;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .eq-btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: rgba(0, 208, 123, 0.35);
+    }
+
+    .eq-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .eq-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .eq-btn-title {
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .eq-btn-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .eq-btn.active .eq-btn-sub {
+      color: var(--accent);
+      opacity: 0.9;
+    }
+
+    .game-row {
+      margin-top: 2px;
+      padding-top: 10px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .game-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .game-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .game-toggle {
+      min-width: 88px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .game-toggle:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: rgba(0, 208, 123, 0.35);
+      color: var(--text);
+    }
+
+    .game-toggle.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .game-toggle:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .game-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .details-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .details-toggle {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      padding: 12px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .details-toggle:hover {
+      color: var(--text);
+    }
+
+    .details-body {
+      padding: 0 16px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .details-card.open .details-body {
+      display: flex;
+      padding-top: 12px;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+
+    .kv-item {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .kv-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .kv-val {
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 2px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      overflow-wrap: anywhere;
+    }
+
+    .events-list {
+      max-height: 140px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .event-row {
+      display: flex;
+      gap: 8px;
+      color: var(--muted);
+    }
+
+    .event-time {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* Compact Mini-Mode */
+    body.mini {
+      padding: 10px;
+    }
+    body.mini .app {
+      max-width: 560px;
+      gap: 10px;
+    }
+    body.mini .header {
+      padding: 11px 14px;
+      border-radius: 16px;
+    }
+    body.mini .brand-icon {
+      width: 34px;
+      height: 34px;
+    }
+    body.mini .device-name {
+      font-size: 15px;
+    }
+    body.mini .card {
+      padding: 12px 10px;
+      border-radius: 16px;
+    }
+    body.mini .ring-wrap {
+      width: 96px;
+      height: 96px;
+    }
+    body.mini .pct-text {
+      font-size: 20px;
+    }
+    body.mini .hardware-svg {
+      width: 26px;
+      height: 26px;
+    }
+    body.mini .eq-card,
+    body.mini .hint-banner,
+    body.mini .details-card {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8a4 4 0 0 1 8 0v2.5a2 2 0 0 1-2 2H9v6.5a1.5 1.5 0 0 1-3 0V8z"/>
+            <path d="M18 8a4 4 0 0 0-3.2 1.6"/>
+            <path d="M18 8v11a1.5 1.5 0 0 1-1.5 1.5"/>
+          </svg>
+        </div>
+        <div class="title-wrap">
+          <div class="device-name" id="deviceName">OPPO Enco Buds2</div>
+          <div class="conn-row">
+            <span class="dot" id="connDot"></span>
+            <span id="connText">Connecting…</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn connect-btn" id="connectBtn" title="Connect earbuds to this PC">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m7 7 10 10-5 5V2l5 5L7 17"/>
+          </svg>
+          <span id="connectBtnLabel">Connect</span>
+        </button>
+        <button class="btn" id="refreshBtn" title="Poll live battery now">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+          Refresh
+        </button>
+        <button class="btn icon-only" id="miniBtn" title="Toggle compact mini widget mode">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="3"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
+          </svg>
+        </button>
+        <button class="btn icon-only" id="themeBtn" title="Switch light / dark theme">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="grid" aria-label="Battery levels">
+      <!-- Left Earbud -->
+      <article class="card" id="card-left">
+        <div class="card-top">
+          <span class="part-tag">Left Bud</span>
+          <span class="live-badge" id="badge-left">--</span>
+        </div>
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 120 120">
+            <circle class="ring-track" cx="60" cy="60" r="50"></circle>
+            <circle class="ring-fill" id="ring-left" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+          </svg>
+          <div class="ring-center">
+            <svg class="hardware-svg" viewBox="0 0 48 48" fill="none">
+              <path d="M18 11c-4.5 0-8 3.5-8 8.2 0 4.3 3 7.7 7 8.1v10.7a2.5 2.5 0 0 0 5 0V19.5c0-4.9-1.6-8.5-4-8.5Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2.4"/>
+              <circle cx="15" cy="18" r="2.2" fill="currentColor"/>
+              <text x="31" y="28" fill="currentColor" font-size="11" font-weight="800" font-family="Segoe UI, sans-serif">L</text>
+            </svg>
+            <div class="pct-text unknown" id="pct-left">--%</div>
+          </div>
+        </div>
+        <div class="state-pill" id="state-left">Checking…</div>
+        <div class="meta-sub" id="meta-left"></div>
+      </article>
+
+      <!-- Right Earbud -->
+      <article class="card" id="card-right">
+        <div class="card-top">
+          <span class="part-tag">Right Bud</span>
+          <span class="live-badge" id="badge-right">--</span>
+        </div>
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 120 120">
+            <circle class="ring-track" cx="60" cy="60" r="50"></circle>
+            <circle class="ring-fill" id="ring-right" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+          </svg>
+          <div class="ring-center">
+            <svg class="hardware-svg" viewBox="0 0 48 48" fill="none">
+              <path d="M30 11c4.5 0 8 3.5 8 8.2 0 4.3-3 7.7-7 8.1v10.7a2.5 2.5 0 0 1-5 0V19.5c0-4.9 1.6-8.5 4-8.5Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2.4"/>
+              <circle cx="33" cy="18" r="2.2" fill="currentColor"/>
+              <text x="10" y="28" fill="currentColor" font-size="11" font-weight="800" font-family="Segoe UI, sans-serif">R</text>
+            </svg>
+            <div class="pct-text unknown" id="pct-right">--%</div>
+          </div>
+        </div>
+        <div class="state-pill" id="state-right">Checking…</div>
+        <div class="meta-sub" id="meta-right"></div>
+      </article>
+
+      <!-- Charging Case -->
+      <article class="card" id="card-case">
+        <div class="card-top">
+          <span class="part-tag">Charging Case</span>
+          <span class="live-badge" id="badge-case">--</span>
+        </div>
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 120 120">
+            <circle class="ring-track" cx="60" cy="60" r="50"></circle>
+            <circle class="ring-fill" id="ring-case" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+          </svg>
+          <div class="ring-center">
+            <svg class="hardware-svg" viewBox="0 0 48 48" fill="none">
+              <rect x="9" y="13" width="30" height="23" rx="11" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4"/>
+              <path d="M9.5 22h29" stroke="currentColor" stroke-width="2"/>
+              <circle cx="24" cy="28" r="2" fill="currentColor"/>
+            </svg>
+            <div class="pct-text unknown" id="pct-case">--%</div>
+          </div>
+        </div>
+        <div class="state-pill" id="state-case">Checking…</div>
+        <div class="meta-sub" id="meta-case"></div>
+      </article>
+    </section>
+
+    <section class="eq-card" aria-label="Enco Master Audio Effects">
+      <div class="eq-head">
+        <span class="part-tag">Enco Master · Audio Effects</span>
+        <span class="live-badge is-live" id="eqActiveBadge">--</span>
+      </div>
+      <div class="eq-grid">
+        <button class="eq-btn" type="button" data-eq="0" disabled>
+          <span class="eq-btn-title">Original Sound</span>
+          <span class="eq-btn-sub">Balanced natural</span>
+        </button>
+        <button class="eq-btn" type="button" data-eq="1" disabled>
+          <span class="eq-btn-title">Bass Boost</span>
+          <span class="eq-btn-sub">Deep punchy bass</span>
+        </button>
+        <button class="eq-btn" type="button" data-eq="2" disabled>
+          <span class="eq-btn-title">Clear Vocals</span>
+          <span class="eq-btn-sub">Crisp voice focus</span>
+        </button>
+      </div>
+      <div class="game-row">
+        <div class="game-info">
+          <span class="part-tag">Game Mode</span>
+          <span class="game-sub">Low-latency wireless audio sync</span>
+        </div>
+        <button class="game-toggle" id="gameToggleBtn" type="button" disabled aria-pressed="false">
+          <span class="game-dot"></span>
+          <span id="gameToggleLabel">--</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="hint-banner hidden" id="caseHint">
+      <span>💡</span>
+      <span id="caseHintText"></span>
+    </div>
+
+    <section class="details-card" id="detailsCard">
+      <button class="details-toggle" id="detailsToggle" type="button">
+        <span>Device Info &amp; Live Protocol Feed</span>
+        <span id="detailsChevron">▾</span>
+      </button>
+      <div class="details-body">
+        <div class="kv-grid">
+          <div class="kv-item">
+            <div class="kv-label">Bluetooth MAC</div>
+            <div class="kv-val" id="kvMac">--</div>
+          </div>
+          <div class="kv-item">
+            <div class="kv-label">RFCOMM Channel</div>
+            <div class="kv-val" id="kvChan">--</div>
+          </div>
+          <div class="kv-item">
+            <div class="kv-label">Product ID</div>
+            <div class="kv-val" id="kvPid">--</div>
+          </div>
+          <div class="kv-item">
+            <div class="kv-label">Firmware (L / R / Case)</div>
+            <div class="kv-val" id="kvFw">--</div>
+          </div>
+          <div class="kv-item" style="grid-column: 1 / -1;">
+            <div class="kv-label">Raw Telemetry Hex (0x8106 / 0x8109)</div>
+            <div class="kv-val" id="kvRaw">--</div>
+          </div>
+        </div>
+        <div class="events-list" id="eventsList"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CIRCUMFERENCE = 2 * Math.PI * 50;
+    let lastSnapshot = null;
+    let eventSource = null;
+
+    function relativeTime(ts) {
+      if (!ts) return "";
+      const diff = Math.max(0, Math.floor(Date.now() / 1000 - ts));
+      if (diff < 12) return "just now";
+      if (diff < 60) return `${diff}s ago`;
+      const mins = Math.floor(diff / 60);
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      return `${Math.floor(hrs / 24)}d ago`;
+    }
+
+    function ringColor(part) {
+      if (part.level === null || part.level === undefined) return "var(--muted)";
+      if (part.charging) return "var(--charge)";
+      if (!part.live) return "var(--muted)";
+      if (part.level <= 15) return "var(--danger)";
+      if (part.level <= 30) return "var(--warn)";
+      return "var(--accent)";
+    }
+
+    function renderPart(name, part) {
+      const card = document.getElementById(`card-${name}`);
+      const badge = document.getElementById(`badge-${name}`);
+      const ring = document.getElementById(`ring-${name}`);
+      const pct = document.getElementById(`pct-${name}`);
+      const statePill = document.getElementById(`state-${name}`);
+      const meta = document.getElementById(`meta-${name}`);
+
+      const hasLevel = part.level !== null && part.level !== undefined;
+      card.classList.toggle("cached", !part.live);
+      card.classList.toggle("is-charging", Boolean(part.charging));
+
+      if (hasLevel) {
+        pct.textContent = `${part.level}%`;
+        pct.classList.remove("unknown");
+        const offset = CIRCUMFERENCE * (1 - Math.max(0, Math.min(100, part.level)) / 100);
+        ring.style.strokeDashoffset = offset.toFixed(2);
+      } else {
+        pct.textContent = "--%";
+        pct.classList.add("unknown");
+        ring.style.strokeDashoffset = CIRCUMFERENCE.toFixed(2);
+      }
+      ring.style.stroke = ringColor(part);
+
+      badge.className = "live-badge";
+      if (part.charging) {
+        badge.textContent = "⚡ CHARGING";
+        badge.classList.add("is-charging");
+      } else if (part.live && name !== "case" && part.in_case) {
+        badge.textContent = "IN CASE";
+        badge.classList.add("is-live");
+      } else if (part.live) {
+        badge.textContent = "LIVE";
+        badge.classList.add("is-live");
+      } else if (hasLevel) {
+        badge.textContent = "CACHED";
+      } else {
+        badge.textContent = "OFFLINE";
+      }
+
+      statePill.className = "state-pill";
+      if (part.charging) {
+        statePill.textContent = part.state_label && part.state_label.includes("In Case")
+          ? "⚡ In Case · Charging"
+          : "⚡ Charging";
+        statePill.classList.add("charging");
+      } else if (name !== "case" && part.in_case && part.live) {
+        if (part.level === 100) {
+          statePill.textContent = "In Case · Full";
+          statePill.classList.add("in-case");
+        } else {
+          statePill.textContent = "In Case · Standby";
+          statePill.classList.add("warn");
+        }
+      } else {
+        statePill.textContent = part.state_label || "Unknown";
+        if (hasLevel && part.level <= 15) {
+          statePill.classList.add("danger");
+        } else if (hasLevel && part.level <= 30) {
+          statePill.classList.add("warn");
+        }
+      }
+
+      if (part.live) {
+        if (part.charging) {
+          meta.textContent = "Receiving power";
+        } else if (name !== "case" && part.in_case && part.level === 100) {
+          meta.textContent = "Fully charged (100%)";
+        } else if (name !== "case" && part.in_case) {
+          meta.textContent = "Close lid to charge";
+        } else if (name === "case") {
+          meta.textContent = "Reading via docked bud";
+        } else {
+          meta.textContent = "Live via RFCOMM";
+        }
+      } else if (hasLevel && part.last_seen) {
+        meta.textContent = `Last seen ${relativeTime(part.last_seen)}`;
+      } else if (name === "case") {
+        meta.textContent = "Place a bud in open case";
+      } else {
+        meta.textContent = "Waiting for signal";
+      }
+    }
+
+    function renderSnapshot(snap) {
+      if (!snap) return;
+      lastSnapshot = snap;
+
+      document.getElementById("deviceName").textContent = snap.device_name || "OPPO Enco Buds2";
+
+      const dot = document.getElementById("connDot");
+      const connText = document.getElementById("connText");
+      dot.className = "dot";
+      if (snap.connecting) {
+        dot.classList.add("bt-only");
+        connText.textContent = snap.error || "Connecting via Bluetooth…";
+      } else if (snap.rfcomm_connected) {
+        dot.classList.add("live");
+        connText.textContent = `Connected · Live telemetry (ch ${snap.rfcomm_channel ?? "?"})`;
+      } else if (snap.bluetooth_connected) {
+        dot.classList.add("bt-only");
+        connText.textContent = snap.error || "Bluetooth connected · Reconnecting telemetry…";
+      } else {
+        connText.textContent = snap.error || "Disconnected · Showing cached values";
+      }
+
+      const connBtn = document.getElementById("connectBtn");
+      const connBtnLabel = document.getElementById("connectBtnLabel");
+      const fullyConnected = Boolean(snap.bluetooth_connected && snap.rfcomm_connected);
+      if (snap.connecting) {
+        connBtn.disabled = true;
+        connBtn.classList.add("ready");
+        connBtnLabel.textContent = "Connecting…";
+      } else if (fullyConnected) {
+        connBtn.disabled = true;
+        connBtn.classList.remove("ready");
+        connBtnLabel.textContent = "Connected";
+      } else {
+        connBtn.disabled = false;
+        connBtn.classList.add("ready");
+        connBtnLabel.textContent = "Connect";
+      }
+
+      renderPart("left", snap.left);
+      renderPart("right", snap.right);
+      renderPart("case", snap.case);
+
+      const eqBadge = document.getElementById("eqActiveBadge");
+      const eqPreset = snap.eq_preset;
+      eqBadge.textContent = eqPreset !== null && eqPreset !== undefined ? (snap.eq_label || `Preset ${eqPreset}`) : "Unavailable";
+      document.querySelectorAll(".eq-btn").forEach((btn) => {
+        const pid = Number(btn.dataset.eq);
+        btn.disabled = !snap.rfcomm_connected;
+        btn.classList.toggle("active", pid === eqPreset);
+      });
+
+      const gmBtn = document.getElementById("gameToggleBtn");
+      const gmLabel = document.getElementById("gameToggleLabel");
+      const gm = snap.game_mode;
+      gmBtn.disabled = !snap.rfcomm_connected;
+      gmBtn.classList.toggle("active", gm === true);
+      gmBtn.setAttribute("aria-pressed", gm === true ? "true" : "false");
+      gmLabel.textContent = gm === true ? "ON" : gm === false ? "OFF" : "--";
+
+      const hint = document.getElementById("caseHint");
+      const hintText = document.getElementById("caseHintText");
+      const anyCharging = snap.left.charging || snap.right.charging || snap.case.charging;
+      const dockedNotFullStandby =
+        snap.rfcomm_connected &&
+        !anyCharging &&
+        ((snap.left.in_case && snap.left.live && snap.left.level !== null && snap.left.level < 100) ||
+         (snap.right.in_case && snap.right.live && snap.right.level !== null && snap.right.level < 100));
+
+      if (dockedNotFullStandby) {
+        hint.classList.remove("hidden");
+        hintText.innerHTML =
+          `<strong>Buds docked with lid open:</strong> OPPO Enco Buds2 pauses charging while the case lid remains open (firmware charging bit is off). Close the lid to charge the buds, or plug USB-C into the case to view active case charging.`;
+      } else if (snap.rfcomm_connected && !snap.case.live) {
+        hint.classList.remove("hidden");
+        if (snap.case.level !== null && snap.case.level !== undefined) {
+          hintText.innerHTML =
+            `<strong>Buds are out of the case:</strong> showing cached case charge (${snap.case.level}%, ${relativeTime(snap.case.last_seen)}). Place at least one bud into the open case to read live case battery.`;
+        } else {
+          hintText.innerHTML =
+            `<strong>Case battery not yet read:</strong> the charging case has no separate Bluetooth chip, so it reports its battery through the earbuds when at least one bud is seated inside the open case.`;
+        }
+      } else if (!snap.rfcomm_connected && snap.error) {
+        hint.classList.remove("hidden");
+        hintText.textContent = snap.error;
+      } else {
+        hint.classList.add("hidden");
+      }
+
+      document.getElementById("kvMac").textContent = snap.address || "--";
+      document.getElementById("kvChan").textContent = snap.rfcomm_channel ? `RFCOMM ${snap.rfcomm_channel}` : "--";
+      document.getElementById("kvPid").textContent = snap.product_id || "--";
+      const fw = snap.firmware || {};
+      document.getElementById("kvFw").textContent =
+        (fw.left || fw.right || fw.case)
+          ? `${fw.left || "?"} / ${fw.right || "?"} / ${fw.case || "?"}`
+          : "--";
+      const raw = snap.raw_frames || {};
+      document.getElementById("kvRaw").textContent =
+        `batt=[${raw.battery_0x8106 || "--"}]  state=[${raw.state_0x8109 || "--"}]`;
+
+      const eventsEl = document.getElementById("eventsList");
+      eventsEl.innerHTML = "";
+      (snap.events || []).forEach((ev) => {
+        const row = document.createElement("div");
+        row.className = "event-row";
+        const d = new Date(ev.ts * 1000);
+        const t = d.toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        row.innerHTML = `<span class="event-time">${t}</span><span>${escapeHtml(ev.message)}</span>`;
+        eventsEl.appendChild(row);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    async function fetchStatus() {
+      try {
+        const r = await fetch("/api/status", { cache: "no-store" });
+        if (r.ok) renderSnapshot(await r.json());
+      } catch (_) {}
+    }
+
+    function connectSSE() {
+      if (eventSource) {
+        try { eventSource.close(); } catch (_) {}
+      }
+      eventSource = new EventSource("/api/events");
+      eventSource.onmessage = (ev) => {
+        try {
+          renderSnapshot(JSON.parse(ev.data));
+        } catch (_) {}
+      };
+      eventSource.onerror = () => {
+        if (eventSource) eventSource.close();
+        eventSource = null;
+        setTimeout(connectSSE, 1500);
+      };
+    }
+
+    document.getElementById("connectBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("connectBtn");
+      const label = document.getElementById("connectBtnLabel");
+      btn.disabled = true;
+      label.textContent = "Connecting…";
+      try {
+        const r = await fetch("/api/connect", { method: "POST" });
+        if (r.ok) {
+          renderSnapshot(await r.json());
+          return;
+        }
+      } catch (_) {}
+      if (lastSnapshot) renderSnapshot(lastSnapshot);
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("refreshBtn");
+      btn.classList.add("spinning");
+      try {
+        const r = await fetch("/api/refresh", { method: "POST" });
+        if (r.ok) renderSnapshot(await r.json());
+      } finally {
+        setTimeout(() => btn.classList.remove("spinning"), 300);
+      }
+    });
+
+    document.querySelectorAll(".eq-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const preset = Number(btn.dataset.eq);
+        document.getElementById("eqActiveBadge").textContent = "Applying…";
+        try {
+          const r = await fetch("/api/eq", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ preset }),
+          });
+          if (r.ok) renderSnapshot(await r.json());
+        } catch (_) {}
+      });
+    });
+
+    document.getElementById("gameToggleBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("gameToggleBtn");
+      const label = document.getElementById("gameToggleLabel");
+      const nextEnabled = !(lastSnapshot && lastSnapshot.game_mode === true);
+      btn.disabled = true;
+      label.textContent = "Applying…";
+      try {
+        const r = await fetch("/api/game-mode", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ enabled: nextEnabled }),
+        });
+        if (r.ok) {
+          renderSnapshot(await r.json());
+          return;
+        }
+      } catch (_) {}
+      if (lastSnapshot) renderSnapshot(lastSnapshot);
+    });
+
+    document.getElementById("miniBtn").addEventListener("click", () => {
+      document.body.classList.toggle("mini");
+      localStorage.setItem("enco_mini", document.body.classList.contains("mini") ? "1" : "0");
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      localStorage.setItem("enco_theme", document.body.classList.contains("light") ? "light" : "dark");
+    });
+
+    document.getElementById("detailsToggle").addEventListener("click", () => {
+      const card = document.getElementById("detailsCard");
+      card.classList.toggle("open");
+      document.getElementById("detailsChevron").textContent = card.classList.contains("open") ? "▴" : "▾";
+    });
+
+    if (localStorage.getItem("enco_theme") === "light") document.body.classList.add("light");
+    if (localStorage.getItem("enco_mini") === "1") document.body.classList.add("mini");
+
+    fetchStatus();
+    connectSSE();
+    setInterval(() => {
+      if (!eventSource || eventSource.readyState !== EventSource.OPEN) {
+        fetchStatus();
+      } else if (lastSnapshot) {
+        renderSnapshot(lastSnapshot);
+      }
+    }, 2000);
+  </script>
+</body>
+</html>

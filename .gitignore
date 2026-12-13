@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*$py.class
+state_cache.json
+build/
+dist/
+*.spec
+!EncoBuds2Dashboard.spec
+.DS_Store
+Thumbs.db
